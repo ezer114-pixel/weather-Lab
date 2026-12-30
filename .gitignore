@@ -3,3 +3,5 @@ node_modules/
 out/
 .env.*
 *.zip
+public/*.mp3
+public/*.wav

@@ -1,3 +1,4 @@
+import { BasicCaptions } from './basic-captions.element';
 import React from 'react';
 import {
 	AbsoluteFill,
@@ -5,10 +6,15 @@ import {
 	Sequence,
 	interpolate,
 	spring,
+	staticFile,
 	useCurrentFrame,
 	useVideoConfig,
 	Marker,
+	type CalculateMetadataFunction,
 } from 'remotion';
+
+import {Audio} from '@remotion/media';
+import {PromoCaptions, type PromoCaption} from './promo-captions';
 
 export type NewsStat = {
 	readonly value: number;
@@ -27,6 +33,14 @@ export type NewsBriefProps = {
 	readonly points: readonly string[];
 	readonly growthPercent: number;
 	readonly sources: readonly string[];
+	/** 화면 아래 자막. 시각은 영상 처음부터 센 초 */
+	readonly captions: readonly PromoCaption[];
+	/** public 폴더에 있는 내레이션 파일 이름 */
+	readonly voice: string;
+	/** 요약 내레이션 파일 이름 */
+	readonly summaryVoice: string;
+	/** both: 소희가 끝나면 같은 화면이 라이언 목소리로 한 번 더 나온다 */
+	readonly speaker: 'both' | 'sohee' | 'ryan';
 };
 
 const NAVY = '#0B1526';
@@ -78,7 +92,7 @@ const Scene: React.FC<{
 	return (
 		<AbsoluteFill
 			style={{
-				padding: `96px ${MARGIN}px 200px`,
+				padding: `96px ${MARGIN}px 230px`,
 				justifyContent: 'center',
 				...style,
 				opacity,
@@ -92,7 +106,7 @@ const Scene: React.FC<{
 const Opening: React.FC<NewsBriefProps> = ({title, periodLabel}) => {
 	const bar = useEnter(0, 0.6);
 	return (
-		<Scene style={{paddingBottom: 96}}>
+		<Scene>
 			<div
 				style={{
 					width: 1664 * bar,
@@ -330,7 +344,7 @@ const SourceScene: React.FC<NewsBriefProps> = ({
 }) => {
 	const bar = useEnter(0, 0.6);
 	return (
-		<Scene fadeOutFrames={12} style={{paddingBottom: 96}}>
+		<Scene fadeOutFrames={12}>
 			<Rise style={{fontSize: 96, fontWeight: 900, letterSpacing: -2}}>
 				{headline} {headlineAccent}
 			</Rise>
@@ -376,8 +390,8 @@ const LowerThird: React.FC<NewsBriefProps> = ({
 				position: 'absolute',
 				left: MARGIN,
 				right: MARGIN,
-				bottom: 64,
-				height: 88,
+				bottom: 28,
+				height: 80,
 				boxSizing: 'border-box',
 				paddingLeft: 32,
 				paddingRight: 32,
@@ -401,7 +415,32 @@ const LowerThird: React.FC<NewsBriefProps> = ({
 	);
 };
 
-export const NewsBrief: React.FC<NewsBriefProps> = (props) => {
+const BODY_FRAMES = 720;
+
+export const newsBriefMetadata: CalculateMetadataFunction<NewsBriefProps> = ({props}) => ({
+	durationInFrames: props.speaker === 'both' ? BODY_FRAMES * 2 : BODY_FRAMES,
+});
+
+const VoiceLabel: React.FC<{readonly text: string}> = ({text}) => (
+	<div
+		style={{
+			position: 'absolute',
+			top: 36,
+			right: MARGIN,
+			padding: '8px 26px 12px',
+			borderRadius: 999,
+			border: `3px solid ${MUTED}`,
+			color: '#fff',
+			fontFamily: FONT,
+			fontSize: 34,
+			fontWeight: 700,
+		}}
+	>
+		{text}
+	</div>
+);
+
+const NewsBody: React.FC<NewsBriefProps & {readonly reader: 'sohee' | 'ryan'}> = ({reader, ...props}) => {
 	const {fps} = useVideoConfig();
 	const at = (sec: number) => Math.round(sec * fps);
 	return (
@@ -432,9 +471,210 @@ export const NewsBrief: React.FC<NewsBriefProps> = (props) => {
 				<Sequence name="하단 자막 바" from={at(2.5)} durationInFrames={at(17.5)}>
 					<LowerThird {...props} />
 				</Sequence>
+				<PromoCaptions captions={props.captions} bottom={128} background="rgba(0,0,0,.78)" />
+				{reader === 'sohee' ? (
+					<>
+						<Audio name="소희 내레이션" src={staticFile(props.voice)} />
+						<BasicCaptions
+							captions={[
+								{
+									text: '뉴스',
+									startMs: 540,
+									endMs: 980,
+									timestampMs: 760,
+									confidence: null,
+								},
+								{
+									text: ' 브리핑입니다.',
+									startMs: 980,
+									endMs: 2540,
+									timestampMs: 1760,
+									confidence: null,
+								},
+								{
+									text: ' AI',
+									startMs: 3120,
+									endMs: 3440,
+									timestampMs: 3280,
+									confidence: null,
+								},
+								{
+									text: ' 반도체',
+									startMs: 3440,
+									endMs: 3900,
+									timestampMs: 3670,
+									confidence: null,
+								},
+								{
+									text: ' 수출이',
+									startMs: 3900,
+									endMs: 4700,
+									timestampMs: 4300,
+									confidence: null,
+								},
+								{
+									text: ' 역대',
+									startMs: 4700,
+									endMs: 5020,
+									timestampMs: 4860,
+									confidence: null,
+								},
+								{
+									text: ' 최대',
+									startMs: 5020,
+									endMs: 5400,
+									timestampMs: 5210,
+									confidence: null,
+								},
+								{
+									text: ' 기록했습니다.',
+									startMs: 5400,
+									endMs: 6860,
+									timestampMs: 6130,
+									confidence: null,
+								},
+								{
+									text: ' 21',
+									startMs: 8540,
+									endMs: 8900,
+									timestampMs: 8720,
+									confidence: null,
+								},
+								{
+									text: ' 동안',
+									startMs: 8900,
+									endMs: 9520,
+									timestampMs: 9210,
+									confidence: null,
+								},
+								{
+									text: ' 87억',
+									startMs: 9520,
+									endMs: 10160,
+									timestampMs: 9840,
+									confidence: null,
+								},
+								{
+									text: ' 달러',
+									startMs: 10160,
+									endMs: 11120,
+									timestampMs: 10640,
+									confidence: null,
+								},
+								{
+									text: ' 전년보다',
+									startMs: 11120,
+									endMs: 12200,
+									timestampMs: 11660,
+									confidence: null,
+								},
+								{
+									text: ' 21',
+									startMs: 12200,
+									endMs: 12480,
+									timestampMs: 12340,
+									confidence: null,
+								},
+								{
+									text: '%',
+									startMs: 12480,
+									endMs: 12500,
+									timestampMs: 12490,
+									confidence: null,
+								},
+								{
+									text: ' 늘었습니다.',
+									startMs: 12840,
+									endMs: 14160,
+									timestampMs: 13500,
+									confidence: null,
+								},
+								{
+									text: ' 전년을',
+									startMs: 14700,
+									endMs: 15480,
+									timestampMs: 15090,
+									confidence: null,
+								},
+								{
+									text: ' 100으로',
+									startMs: 15480,
+									endMs: 16140,
+									timestampMs: 15810,
+									confidence: null,
+								},
+								{
+									text: ' 보면',
+									startMs: 16140,
+									endMs: 17000,
+									timestampMs: 16570,
+									confidence: null,
+								},
+								{
+									text: ' 올해는',
+									startMs: 17000,
+									endMs: 17480,
+									timestampMs: 17240,
+									confidence: null,
+								},
+								{
+									text: ' 121입니다.',
+									startMs: 17480,
+									endMs: 19520,
+									timestampMs: 18500,
+									confidence: null,
+								},
+								{
+									text: ' 출처는',
+									startMs: 20380,
+									endMs: 21360,
+									timestampMs: 20870,
+									confidence: null,
+								},
+								{
+									text: ' 산업통상자원부와',
+									startMs: 21360,
+									endMs: 23020,
+									timestampMs: 22190,
+									confidence: null,
+								},
+								{
+									text: ' 관세청입니다.',
+									startMs: 23020,
+									endMs: 24001,
+									timestampMs: 23511,
+									confidence: null,
+								},
+							]}
+							durationInFrames={720}
+							hidden
+						/>
+					</>
+				) : (
+					<Audio name="라이언 요약" src={staticFile(props.summaryVoice)} />
+				)}
 			</AbsoluteFill>
-			<Marker from={243} color={'#f30b6a'} />
-			<Marker from={137}>마크</Marker>
 		</>
 	);
 };
+
+export const NewsBrief: React.FC<NewsBriefProps> = (props) => (
+	<>
+		{props.speaker === 'both' ? (
+			<>
+				<Sequence name="1. 소희 목소리" durationInFrames={BODY_FRAMES}>
+					<NewsBody {...props} reader="sohee" />
+					<VoiceLabel text="목소리 1 · 소희" />
+				</Sequence>
+				<Sequence name="2. 라이언 목소리" from={BODY_FRAMES} durationInFrames={BODY_FRAMES}>
+					<NewsBody {...props} reader="ryan" />
+					<VoiceLabel text="목소리 2 · 라이언" />
+				</Sequence>
+			</>
+		) : (
+			<NewsBody {...props} reader={props.speaker} />
+		)}
+		<Marker from={243} color={'#f30b6a'} />
+		<Marker from={109}>마크</Marker>
+	</>
+);

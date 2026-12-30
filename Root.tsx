@@ -2,7 +2,7 @@ import {curves} from '@remotion/effects/curves';
 import {BasicCaptions} from './basic-captions.element';
 import {Ferrofluid} from './ferrofluid.element';
 import {MapFlyover} from './map-flyover.element';
-import {NewsBrief} from './NewsBrief';
+import {NewsBrief, newsBriefMetadata} from './NewsBrief';
 import {CardNews} from './CardNews';
 import {ProductPromo} from './ProductPromo';
 import {SerumPromo} from './SerumPromo';
@@ -191,6 +191,7 @@ export const Root=()=><>
  <Composition
   id="NewsBrief"
   component={NewsBrief}
+  calculateMetadata={newsBriefMetadata}
   durationInFrames={720}
   fps={30}
   width={1920}
@@ -209,6 +210,17 @@ export const Root=()=><>
    points: ['20일 동안 87억 달러 수출', '전년보다 21% 증가', '수출액 역대 최대 기록'],
    growthPercent: 21,
    sources: ['산업통상자원부', '관세청'],
+   captions: [
+    {start: 0.15, end: 2.43, text: '뉴스 브리핑입니다'},
+    {start: 2.7, end: 6.9, text: 'AI 반도체 수출이 역대 최대를 기록했습니다'},
+    {start: 8.15, end: 10.85, text: '20일 동안 87억 달러'},
+    {start: 10.85, end: 13.95, text: '전년보다 21% 늘었습니다'},
+    {start: 14.3, end: 19.21, text: '전년을 100으로 보면 올해는 121입니다'},
+    {start: 20.05, end: 23.9, text: '출처는 산업통상자원부와 관세청입니다'},
+   ],
+   voice: 'news-voice-sohee.mp3',
+   summaryVoice: 'news-voice-ryan-summary.mp3',
+   speaker: 'both',
   }}
  />
  <Composition
@@ -277,6 +289,24 @@ export const Root=()=><>
    discount: 30,
    salePrice: 20300,
    cta: '지금 주문하기',
+   captions: [
+    {start: 0.5, end: 3.55, text: '금빛 방울이 모여 하나의 세럼으로'},
+    {start: 3.9, end: 6.75, text: '셀라딥 엑소좀 세럼을 소개합니다'},
+    {start: 6.9, end: 9.95, text: '네 가지 성분을 한 병에 담았어요'},
+    {start: 10.95, end: 14, text: '4주 사용 후 보습과 탄력이 높아졌고'},
+    {start: 14.05, end: 16.45, text: '눈가 주름은 줄었어요'},
+    {start: 16.9, end: 20.4, text: '20대부터 50대까지, 여성도 남성도'},
+    {start: 20.5, end: 22.2, text: '함께 쓰는 세럼이에요'},
+    {start: 22.35, end: 25.3, text: '{할인율}% 할인된 {판매가}원'},
+    {start: 25.45, end: 28, text: '마음에 들면 좋아요를 눌러 주세요'},
+    {start: 28.05, end: 29.8, text: '숫자는 가상 예시예요'},
+    {start: 29.95, end: 32.54, text: '할인 가격으로 만나보세요'},
+    {start: 32.95, end: 35.84, text: '짧은 영상으로도 만나보세요'},
+    {start: 36.05, end: 39.2, text: '성분부터 할인 소식까지 담았어요'},
+    {start: 39.4, end: 41.6, text: '자세한 내용은 홈페이지에서'},
+    {start: 41.7, end: 43.7, text: '셀라딥 엑소좀 세럼'},
+   ],
+   voice: 'promo-voice-light.mp3',
   }}
  />
  <Composition

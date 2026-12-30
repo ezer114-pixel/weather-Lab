@@ -1,3 +1,4 @@
+import { Audio } from '@remotion/media';
 import React from 'react';
 import {
 	AbsoluteFill,
@@ -14,6 +15,7 @@ import {
 import {LikeCounter, type LikeCounterProps} from './like-counter';
 import {OrbitLockOpening} from './orbit-lock-opening';
 import {PolaroidPictures} from './polaroid-pictures.element';
+import {PromoCaptions, type PromoCaption} from './promo-captions';
 import {ReelsFeedScene} from './reels-feed-scene';
 import {SiteGuideCard} from './site-guide-card';
 import {ProductDiscountCallout} from './product-discount-callout.element';
@@ -68,6 +70,10 @@ export type SerumPromoProps = {
 	readonly discount: number;
 	readonly salePrice: number;
 	readonly cta: string;
+	/** 화면 아래 자막. {정가} {할인율} {판매가}는 위의 가격으로 바뀐다 */
+	readonly captions: readonly PromoCaption[];
+	/** 내레이션 파일 이름. 비우면 기본 음성을 쓴다 */
+	readonly voice?: string;
 };
 
 const CREAM = '#FBF6EC';
@@ -224,7 +230,8 @@ const Scene: React.FC<{
 				left,
 				width,
 				top: 0,
-				bottom: 0,
+				// 아래쪽은 자막 자리
+				bottom: 110,
 				display: 'flex',
 				flexDirection: 'column',
 				justifyContent: 'center',
@@ -357,7 +364,7 @@ const Ingredients: React.FC<SerumPromoProps> = ({ingredientTitle, ingredients}) 
 	</Scene>
 );
 
-const PLOT = 480;
+const PLOT = 410;
 const Bar: React.FC<{
 	readonly value: number;
 	readonly color: string;
@@ -568,6 +575,11 @@ const Order: React.FC<SerumPromoProps> = ({brand, name, discount, salePrice, cta
 	);
 };
 
+// 화면을 꽉 채우는 장면은 조금 줄여서 아래 자막 자리를 비운다
+const AboveCaption: React.FC<{readonly children: React.ReactNode}> = ({children}) => (
+	<AbsoluteFill style={{scale: 0.91, transformOrigin: '50% 0%'}}>{children}</AbsoluteFill>
+);
+
 const Promo: React.FC<SerumPromoProps> = (props) => {
 	const {fps, durationInFrames} = useVideoConfig();
 	const at = (sec: number) => Math.round(sec * fps);
@@ -591,7 +603,9 @@ const Promo: React.FC<SerumPromoProps> = (props) => {
 				<Chart {...props} />
 			</Sequence>
 			<Sequence name="모델 폴라로이드" from={at(CUT.models)} durationInFrames={at(CUT.price - CUT.models)}>
-				<PolaroidPictures title={props.modelTitle} photos={props.models} />
+				<AboveCaption>
+					<PolaroidPictures title={props.modelTitle} photos={props.models} />
+				</AboveCaption>
 			</Sequence>
 			<Sequence name="할인 가격" from={at(CUT.price)} durationInFrames={at(CUT.likes - CUT.price)}>
 				<Price {...props} />
@@ -610,9 +624,12 @@ const Promo: React.FC<SerumPromoProps> = (props) => {
 				<Order {...props} />
 			</Sequence>
 			<Sequence name="릴스 화면" from={at(CUT.reels)} durationInFrames={at(CUT.site - CUT.reels)}>
-				<ReelsFeedScene {...props.reels} brand={props.brand} name={props.name} photo={props.photo} />
+				<AboveCaption>
+					<ReelsFeedScene {...props.reels} brand={props.brand} name={props.name} photo={props.photo} />
+				</AboveCaption>
 			</Sequence>
 			<Sequence name="홈페이지 안내" from={at(CUT.site)} durationInFrames={durationInFrames - at(CUT.site)}>
+				<AboveCaption>
 				<SiteGuideCard
 					siteUrl={props.siteUrl}
 					intro={props.siteIntro}
@@ -624,6 +641,7 @@ const Promo: React.FC<SerumPromoProps> = (props) => {
 						<Icon key={item.label} name={item.icon} size={104} color="rgba(43,20,10,.72)" />
 					))}
 				</SiteGuideCard>
+				</AboveCaption>
 			</Sequence>
 		</AbsoluteFill>
 	);
@@ -633,13 +651,20 @@ export const SerumPromo: React.FC<SerumPromoProps> = (props) => {
 	const {fps, durationInFrames} = useVideoConfig();
 	const start = Math.round(OPENING * fps);
 	return (
-		<AbsoluteFill style={{backgroundColor: DARK, fontFamily: FONT}}>
-			<Sequence name="본편" from={start} durationInFrames={durationInFrames - start}>
-				<Promo {...props} />
-			</Sequence>
-			<Sequence name="오프닝" durationInFrames={start + Math.round(0.4 * fps)}>
-				<OrbitLockOpening brand={props.brand} name={props.name} />
-			</Sequence>
-		</AbsoluteFill>
+		<>
+			<AbsoluteFill style={{backgroundColor: DARK, fontFamily: FONT}}>
+				<Sequence name="본편" from={start} durationInFrames={durationInFrames - start}>
+					<Promo {...props} />
+				</Sequence>
+				<Sequence name="오프닝" durationInFrames={start + Math.round(0.4 * fps)}>
+					<OrbitLockOpening brand={props.brand} name={props.name} />
+				</Sequence>
+				<PromoCaptions
+					captions={props.captions}
+					values={{정가: won(props.listPrice), 할인율: String(props.discount), 판매가: won(props.salePrice)}}
+				/>
+			</AbsoluteFill>
+			<Audio name="인준 내레이션" src={staticFile(props.voice ?? 'promo-voice-injoon.mp3')} />
+		</>
 	);
 };
